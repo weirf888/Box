@@ -147,7 +147,17 @@ public class IjkMediaCodecInfo {
 
         name = name.toLowerCase(Locale.US);
         int rank = RANK_NO_SENSE;
-        if (!name.startsWith("omx.")) {
+        if (name.contains(".secure")) {
+            // 安全解码器（DRM）需要 secure buffer，普通播放用不了，直接低于可用阈值
+            rank = RANK_SECURE;
+        } else if (name.startsWith("c2.android.") || name.contains("software")
+                || name.contains("google") || name.contains("ffmpeg")) {
+            // Android 10+ 的 Codec2 软解实现
+            rank = RANK_SOFTWARE;
+        } else if (name.startsWith("c2.")) {
+            // Android 10+ 的 Codec2 硬件解码器，如 c2.mtk.avc.decoder、c2.qti.hevc.decoder
+            rank = RANK_TESTED;
+        } else if (!name.startsWith("omx.")) {
             rank = RANK_NON_STANDARD;
         } else if (name.startsWith("omx.pv")) {
             rank = RANK_SOFTWARE;
